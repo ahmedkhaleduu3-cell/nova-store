@@ -3,8 +3,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { Loader2, Send } from "lucide-react";
 import { toast } from "sonner";
 import { useLang } from "@/lib/i18n";
-import { SITE_TYPES, REQUEST_FEATURES } from "@/lib/websiteRequest";
+import { SITE_TYPES, REQUEST_FEATURES, SITE_STYLES, COLOR_PALETTES } from "@/lib/websiteRequest";
 import { createWebsiteRequest } from "@/lib/server-fns";
+import PalettePicker from "@/components/site/PalettePicker";
 
 const fieldClass =
   "h-11 w-full rounded-xl border border-white/10 bg-white/[0.03] px-3 text-sm text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none";
@@ -16,15 +17,21 @@ export default function WebsiteRequestForm({ user, template, signedIn, onCreated
   const [form, setForm] = useState({
     site_type: "store",
     pages_count: 5,
+    style: "modern",
     budget: template ? String(template.price || "") : "",
     deadline: "",
     reference_urls: "",
     description: "",
+    site_email: "",
+    site_phone: "",
+    domain: "",
     customer_name: user?.full_name || "",
     customer_phone: "",
     customer_discord: "",
   });
   const [features, setFeatures] = useState([]);
+  const [paletteId, setPaletteId] = useState(COLOR_PALETTES[0].id);
+  const [colors, setColors] = useState(COLOR_PALETTES[0].colors);
 
   // The chosen template may load after the form mounts: use its price as the starting budget.
   useEffect(() => {
@@ -40,7 +47,7 @@ export default function WebsiteRequestForm({ user, template, signedIn, onCreated
   const submit = async (event) => {
     event.preventDefault();
     if (form.description.trim().length < 10) {
-      toast.error(t("اكتب تفاصيل الموقع المطلوب", "Describe the website you need"));
+      toast.error(t("اكتب تفاصيل المشروع المطلوب", "Describe the project you need"));
       return;
     }
     setSaving(true);
@@ -52,6 +59,12 @@ export default function WebsiteRequestForm({ user, template, signedIn, onCreated
           template_name: template?.name || "",
           pages_count: Number(form.pages_count || 1),
           features,
+          style: form.style,
+          palette: colors,
+          palette_name: paletteId,
+          site_email: form.site_email.trim(),
+          site_phone: form.site_phone.trim(),
+          domain: form.domain.trim(),
           budget: Number(form.budget || 0),
           currency: template?.currency || "EGP",
           deadline: form.deadline,
@@ -63,7 +76,15 @@ export default function WebsiteRequestForm({ user, template, signedIn, onCreated
         },
       });
       toast.success(t("تم إرسال طلب الموقع", "Website request sent"));
-      setForm((prev) => ({ ...prev, description: "", reference_urls: "", deadline: "" }));
+      setForm((prev) => ({
+        ...prev,
+        description: "",
+        reference_urls: "",
+        deadline: "",
+        site_email: "",
+        site_phone: "",
+        domain: "",
+      }));
       setFeatures([]);
       onCreated?.(result);
     } catch (error) {
@@ -130,6 +151,62 @@ export default function WebsiteRequestForm({ user, template, signedIn, onCreated
         </div>
       </div>
 
+      <div className="space-y-4 rounded-2xl border border-white/[0.07] bg-white/[0.015] p-4">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-xs text-white/60">
+            {t("نمط التصميم", "Design style")}
+            <select name="style" value={form.style} onChange={update("style")} className={`mt-1.5 ${fieldClass}`}>
+              {SITE_STYLES.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {lang === "en" ? option.en : option.ar}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-xs text-white/60">
+            {t("البريد الإلكتروني للموقع", "Website email")}
+            <input
+              name="site_email"
+              type="email"
+              value={form.site_email}
+              onChange={update("site_email")}
+              placeholder="name@example.com"
+              className={`mt-1.5 ${fieldClass}`}
+            />
+          </label>
+        </div>
+
+        <PalettePicker
+          value={paletteId}
+          colors={colors}
+          onSelect={(id, nextColors) => {
+            setPaletteId(id);
+            setColors(nextColors);
+          }}
+          onColorsChange={(nextColors) => {
+            setPaletteId("custom");
+            setColors(nextColors);
+          }}
+        />
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="block text-xs text-white/60">
+            {t("هاتف يظهر في الموقع (اختياري)", "Phone shown on the site (optional)")}
+            <input name="site_phone" value={form.site_phone} onChange={update("site_phone")} className={`mt-1.5 ${fieldClass}`} />
+          </label>
+          <label className="block text-xs text-white/60">
+            {t("الدومين الحالي أو المطلوب (اختياري)", "Current or wanted domain (optional)")}
+            <input
+              name="domain"
+              value={form.domain}
+              onChange={update("domain")}
+              placeholder="mystore.com"
+              className={`mt-1.5 ${fieldClass}`}
+            />
+          </label>
+        </div>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-xs text-white/60">
           {t("الميزانية التقديرية (اختياري)", "Estimated budget (optional)")}
@@ -162,13 +239,16 @@ export default function WebsiteRequestForm({ user, template, signedIn, onCreated
       </label>
 
       <label className="block text-xs text-white/60">
-        {t("تفاصيل الموقع المطلوب", "Website details")}
+        {t("تفاصيل المشروع المطلوب", "Project details")}
         <textarea
           name="description"
           rows={5}
           value={form.description}
           onChange={update("description")}
-          placeholder={t("اكتب فكرتك، الصفحات، والوظائف التي تحتاجها...", "Describe your idea, pages and the features you need...")}
+          placeholder={t(
+            "اكتب فكرة المشروع، الصفحات، والوظائف البرمجية التي تحتاجها...",
+            "Describe your project idea, the pages and the functionality you need...",
+          )}
           className="mt-1.5 w-full resize-none rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2.5 text-sm text-white placeholder:text-white/30 focus:border-primary/60 focus:outline-none"
         />
       </label>

@@ -8,6 +8,7 @@ import { useLang } from "@/lib/i18n";
 import { formatDate, formatPrice } from "@/lib/format";
 import { siteTypeLabel } from "@/lib/websiteRequest";
 import WebsiteRequestForm from "@/components/site/WebsiteRequestForm";
+import WebsiteRatingForm from "@/components/site/WebsiteRating";
 import StatusBadge from "@/components/site/StatusBadge";
 
 export const Route = createFileRoute("/_site/request-website")({
@@ -162,24 +163,31 @@ function RequestWebsitePage() {
             ) : (
               <div className="mt-4 space-y-3">
                 {requests.map((request) => (
-                  <div
-                    key={request.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4"
-                  >
-                    <div>
-                      <p className="font-mono text-xs text-white">{request.request_number}</p>
-                      <p className="mt-1 text-xs text-white/50">
-                        {siteTypeLabel(request.site_type, lang)}
-                        {request.template_name ? ` · ${request.template_name}` : ""}
-                      </p>
+                  <div key={request.id} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <p className="font-mono text-xs text-white">{request.request_number}</p>
+                        <p className="mt-1 text-xs text-white/50">
+                          {siteTypeLabel(request.site_type, lang)}
+                          {request.template_name ? ` · ${request.template_name}` : ""}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        {Number(request.quote_price) > 0 && (
+                          <span className="font-mono text-xs text-primary">{formatPrice(request.quote_price, request.currency)}</span>
+                        )}
+                        <span className="text-[11px] text-white/35">{formatDate(request.created_date)}</span>
+                        <StatusBadge status={request.status} />
+                      </div>
                     </div>
-                    <div className="flex items-center gap-4">
-                      {Number(request.quote_price) > 0 && (
-                        <span className="font-mono text-xs text-primary">{formatPrice(request.quote_price, request.currency)}</span>
-                      )}
-                      <span className="text-[11px] text-white/35">{formatDate(request.created_date)}</span>
-                      <StatusBadge status={request.status} />
-                    </div>
+                    {request.status === "completed" && (
+                      <div className="mt-4 border-t border-white/[0.06] pt-4">
+                        <WebsiteRatingForm
+                          request={request}
+                          onRated={() => queryClient.invalidateQueries({ queryKey: ["my-website-requests"] })}
+                        />
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

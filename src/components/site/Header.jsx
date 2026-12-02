@@ -14,6 +14,7 @@ import { useLang } from "@/lib/i18n";
 import { useCart } from "@/lib/cart";
 import { isAdmin } from "@/lib/roles";
 import { Button } from "@/components/ui/button";
+import { Image } from "@/components/ui/image";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import {
   DropdownMenu,
@@ -32,12 +33,15 @@ const NAV = [
   { to: "/contact", ar: "تواصل معنا", en: "Contact" },
 ];
 
+const LOGO_URL =
+  "https://base44.app/api/apps/6b10387ae9dc60537743179f/files/mp/public/6b10387ae9dc60537743179f/e69fc59ef26db7872dca14fe627f9d77_nova-logo.png";
+
 export function Logo({ compact = false }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="relative grid h-9 w-9 place-items-center rounded-xl border border-primary/40 bg-primary/10">
-        <span className="absolute inset-0 rounded-xl bg-primary/20 blur-md" aria-hidden="true" />
-        <span className="relative h-3.5 w-3.5 rotate-45 rounded-[3px] bg-primary shadow-[0_0_14px_rgba(0,140,255,0.9)]" />
+      <span className="relative grid h-10 w-10 place-items-center overflow-hidden rounded-xl border border-primary/40 bg-black">
+        <span className="absolute inset-0 rounded-xl bg-primary/25 blur-md" aria-hidden="true" />
+        <Image src={LOGO_URL} alt="NOVA STORE" className="relative h-10 w-10 rounded-xl object-cover" />
       </span>
       <span className="font-heading text-lg font-semibold tracking-[0.14em] text-white">
         NOVA

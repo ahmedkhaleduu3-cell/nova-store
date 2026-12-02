@@ -6,7 +6,7 @@ import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { formatPrice, formatDate, ORDER_STATUS, ORDER_STATUS_ORDER } from "@/lib/format";
-import { siteTypeLabel, featureLabel } from "@/lib/websiteRequest";
+import { siteTypeLabel, featureLabel, styleLabel, paletteLabel } from "@/lib/websiteRequest";
 import { updateWebsiteRequest } from "@/lib/server-fns";
 import { AdminCard, AdminHeader, Field, inputClass, textareaClass } from "@/components/admin/AdminUI";
 import StatusBadge from "@/components/site/StatusBadge";
@@ -171,6 +171,39 @@ function AdminWebsiteRequests() {
                   {selected.template_name && <p className="mt-1 text-primary">نموذج: {selected.template_name}</p>}
                   <p className="mt-2 text-white/35">{formatDate(selected.created_date, true)}</p>
                 </div>
+              </div>
+
+              <div className="rounded-xl border border-white/[0.07] p-3 text-xs text-white/60">
+                <p className="text-white/40">هوية الموقع</p>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <span>
+                    النمط: <span className="text-white/80">{styleLabel(selected.style, "ar")}</span>
+                  </span>
+                  <span className="text-white/40">{paletteLabel(selected.palette_name, "ar")}</span>
+                  <span className="flex gap-1.5">
+                    {(selected.palette || []).map((color) => (
+                      <span
+                        key={color}
+                        title={color}
+                        className="h-5 w-5 rounded-md border border-white/20"
+                        style={{ backgroundColor: color }}
+                      />
+                    ))}
+                  </span>
+                </div>
+                {selected.site_email && (
+                  <p className="mt-2">
+                    بريد الموقع: <span className="font-mono text-white/80">{selected.site_email}</span>
+                  </p>
+                )}
+                {selected.site_phone && <p>هاتف الموقع: {selected.site_phone}</p>}
+                {selected.domain && <p>الدومين: {selected.domain}</p>}
+                {Number(selected.rating) > 0 && (
+                  <p className="mt-2 text-amber-300">
+                    تقييم العميل: {selected.rating}/5
+                    {selected.rating_comment ? ` — ${selected.rating_comment}` : ""}
+                  </p>
+                )}
               </div>
 
               {Array.isArray(selected.features) && selected.features.length > 0 && (

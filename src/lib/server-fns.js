@@ -350,6 +350,12 @@ export const createWebsiteRequest = createServerFn({ method: "POST" })
       template_name: z.string().max(200).optional().default(""),
       pages_count: z.number().int().min(1).max(200),
       features: z.array(z.string().max(60)).max(20).optional().default([]),
+      style: z.string().max(30).optional().default("modern"),
+      palette: z.array(z.string().regex(/^#[0-9a-fA-F]{6}$/)).max(5).optional().default([]),
+      palette_name: z.string().max(40).optional().default(""),
+      site_email: z.string().max(160).optional().default(""),
+      site_phone: z.string().max(40).optional().default(""),
+      domain: z.string().max(120).optional().default(""),
       budget: z.number().min(0).max(10000000).optional().default(0),
       currency: z.string().max(8).optional().default("EGP"),
       deadline: z.string().max(40).optional().default(""),
@@ -417,3 +423,47 @@ export const updateWebsiteRequest = createServerFn({ method: "POST" })
     }
     return { status: updated.status };
   });
+
+export const rateWebsiteRequest = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      request_id: z.string().min(1).max(80),
+      rating: z.number().int().min(1).max(5),
+      comment: z.string().max(800).optional().default(""),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const request = await service.entities.WebsiteRequest.get(data.request_id);
+    if (!request || (request.user_id !== context.user.id && request.created_by_id !== context.user.id)) {
+      throw new Error("الطلب غير موجود");
+    }
+    if (request.status !== "completed") throw new Error("يمكنك تقييم الخدمة بعد تسليم الموقع");
+    if (Number(request.rating) > 0) throw new Error("تم تقييم هذه الخدمة بالفعل");
+
+    const updated = await service.entities.WebsiteRequest.update(request.id, {
+      rating: data.rating,
+      rating_comment: data.comment,
+      rated_at: new Date().toISOString(),
+    });
+    return { rating: updated.rating };
+  });
+
+export const listWebsiteRatings = createServerFn({ method: "GET" }).handler(async ({ context }) => {
+  const service = context.getBase44().asServiceRole;
+  const page = await service.entities.WebsiteRequest.filter({ rating: { $gte: 1 } }, { sort: "-rated_at", limit: 100 });
+  const rated = page.items || [];
+  const rows = rated.slice(0, 12).map((row) => ({
+    id: row.id,
+    rating: Number(row.rating || 0),
+    comment: String(row.rating_comment || "").slice(0, 600),
+    site_type: row.site_type || "",
+    template_name: row.template_name || "",
+    name: String(row.customer_name || "عميل").trim().split(" ")[0],
+  }));
+  const average = rated.length
+    ? Math.round((rated.reduce((sum, row) => sum + Number(row.rating || 0), 0) / rated.length) * 10) / 10
+    : 0;
+  return { average, count: rated.length, rows };
+});
