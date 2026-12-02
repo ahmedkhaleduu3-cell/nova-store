@@ -1,4 +1,5 @@
 import { useLang } from "@/lib/i18n";
+import { useSiteContent } from "@/lib/useSiteContent";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const FAQS = [
@@ -22,6 +23,14 @@ const FAQS = [
 
 export default function FaqSection() {
   const { lang, t } = useLang();
+  const { data } = useSiteContent();
+  const custom = (data?.faqs || []).filter((row) => row && (row.q_ar || row.q_en));
+  const items = custom.length
+    ? custom.map((row) => ({
+        ar: { q: row.q_ar, a: row.a_ar },
+        en: { q: row.q_en || row.q_ar, a: row.a_en || row.a_ar },
+      }))
+    : FAQS;
 
   return (
     <section className="mx-auto max-w-4xl px-4 pb-8 pt-4 sm:px-6 lg:px-8">
@@ -35,7 +44,7 @@ export default function FaqSection() {
       </div>
 
       <Accordion type="single" collapsible className="w-full">
-        {FAQS.map((item, index) => {
+        {items.map((item, index) => {
           const copy = item[lang] || item.ar;
           return (
             <AccordionItem key={copy.q} value={`faq-${index}`} className="border-white/10">

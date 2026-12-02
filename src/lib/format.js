@@ -10,13 +10,15 @@ export function formatDate(value, withTime = false) {
   if (!value) return "—";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "—";
-  return date.toLocaleString("en-GB", {
+  const text = date.toLocaleString("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
     ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
     timeZone: "UTC",
   });
+  // Left-to-right isolate: keeps Latin dates readable inside an RTL layout.
+  return `\u2066${text}\u2069`;
 }
 
 export const ORDER_STATUS = {

@@ -48,7 +48,7 @@ export function Logo({ compact = false }) {
 }
 
 export default function Header() {
-  const { t } = useLang();
+  const { t, lang, setLang } = useLang();
   const { user, isLoadingAuth, logout, navigateToLogin } = useAuth();
   const { count } = useCart();
   const location = useLocation();
@@ -97,6 +97,14 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+            aria-label={t("تغيير اللغة", "Change language")}
+            className="hidden h-10 min-w-10 items-center justify-center rounded-full border border-white/10 px-3 font-mono text-[11px] text-white/60 transition-colors hover:border-primary/50 hover:text-white sm:flex"
+          >
+            {lang === "ar" ? "EN" : "ع"}
+          </button>
           <Link
             to="/cart"
             className="relative grid h-10 w-10 place-items-center rounded-full border border-white/10 text-white/70 transition-colors hover:border-primary/50 hover:text-white"
@@ -181,6 +189,13 @@ export default function Header() {
                   </Link>
                 ))}
               </nav>
+              <button
+                type="button"
+                onClick={() => setLang(lang === "ar" ? "en" : "ar")}
+                className="mb-4 w-full rounded-xl border border-white/10 px-4 py-3 text-start font-mono text-xs text-white/60 hover:bg-white/5"
+              >
+                {lang === "ar" ? "English (EN)" : "العربية (AR)"}
+              </button>
               <div className="mt-6 space-y-2 border-t border-white/10 pt-6">
                 {user ? (
                   <>

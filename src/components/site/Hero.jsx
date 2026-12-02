@@ -3,6 +3,7 @@ import { ClientOnly, Link } from "@tanstack/react-router";
 import { ArrowRight, Gamepad2, MessagesSquare, MonitorSmartphone } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { useLang } from "@/lib/i18n";
+import { useSiteContent } from "@/lib/useSiteContent";
 
 const NovaScene = lazy(() => import("@/components/three/NovaScene"));
 
@@ -16,7 +17,9 @@ const PILLARS = [
 ];
 
 export default function Hero() {
-  const { t } = useLang();
+  const { t, lang } = useLang();
+  const { data: content } = useSiteContent();
+  const customSubtitle = lang === "en" ? content?.hero_subtitle_en : content?.hero_subtitle_ar;
 
   return (
     <section className="relative isolate flex min-h-[100svh] w-full flex-col justify-end overflow-hidden">
@@ -66,10 +69,11 @@ export default function Hero() {
         </h1>
 
         <p className="fade-up fade-up-2 mx-auto mt-6 max-w-2xl text-balance text-base leading-relaxed text-white/70 sm:text-lg">
-          {t(
-            "شحن الألعاب، خدمات Discord، وتصميم المواقع الإلكترونية. خدمات رقمية أصلية تُنفّذ بدقة، مع متابعة كاملة لكل طلب.",
-            "Game top-ups, Discord services and website design. Authentic digital services delivered with precision and full order tracking.",
-          )}
+          {customSubtitle ||
+            t(
+              "شحن الألعاب، خدمات Discord، وتصميم المواقع الإلكترونية. خدمات رقمية أصلية تُنفّذ بدقة، مع متابعة كاملة لكل طلب.",
+              "Game top-ups, Discord services and website design. Authentic digital services delivered with precision and full order tracking.",
+            )}
         </p>
 
         <div className="fade-up fade-up-3 mt-9 flex flex-wrap items-center justify-center gap-3">

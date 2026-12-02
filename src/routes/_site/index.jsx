@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import Hero from "@/components/site/Hero";
 import SectionShowcase from "@/components/site/SectionShowcase";
+import LatestProducts from "@/components/site/LatestProducts";
+import Testimonials from "@/components/site/Testimonials";
 import Features from "@/components/site/Features";
 import FaqSection from "@/components/site/FaqSection";
 import CtaBand from "@/components/site/CtaBand";
@@ -24,7 +26,9 @@ function HomePage() {
     <>
       <Hero />
       <SectionShowcase />
+      <LatestProducts />
       <Features />
+      <Testimonials />
       <FaqSection />
       <CtaBand />
     </>

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { Mail, ShieldCheck } from "lucide-react";
 import { useLang } from "@/lib/i18n";
+import { useSiteContent } from "@/lib/useSiteContent";
 import { Logo } from "@/components/site/Header";
 
 const SECTIONS = [
@@ -16,8 +17,19 @@ const ACCOUNT = [
   { to: "/contact", ar: "تواصل معنا", en: "Contact" },
 ];
 
+const SOCIAL_KEYS = [
+  { key: "discord_url", label: "Discord" },
+  { key: "instagram_url", label: "Instagram" },
+  { key: "tiktok_url", label: "TikTok" },
+  { key: "whatsapp_url", label: "WhatsApp" },
+  { key: "telegram_url", label: "Telegram" },
+];
+
 export default function Footer() {
   const { t } = useLang();
+  const { data } = useSiteContent();
+  const socials = SOCIAL_KEYS.filter((social) => data?.[social.key]);
+  const contactEmail = data?.contact_email || "ahmedkhaleduu3@gmail.com";
 
   return (
     <footer className="relative mt-24 border-t border-white/[0.07] bg-[#040506]">
@@ -82,12 +94,27 @@ export default function Footer() {
                 </span>
               ))}
             </div>
+            {socials.length > 0 && (
+              <div className="mt-5 flex flex-wrap gap-2">
+                {socials.map((social) => (
+                  <a
+                    key={social.key}
+                    href={data[social.key]}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="rounded-lg border border-white/10 px-2.5 py-1 text-[11px] text-white/55 transition-colors hover:border-primary/40 hover:text-primary"
+                  >
+                    {social.label}
+                  </a>
+                ))}
+              </div>
+            )}
             <a
-              href="mailto:ahmedkhaleduu3@gmail.com"
+              href={`mailto:${contactEmail}`}
               className="mt-5 inline-flex items-center gap-2 text-sm text-white/60 transition-colors hover:text-primary"
             >
               <Mail className="h-4 w-4" />
-              ahmedkhaleduu3@gmail.com
+              {contactEmail}
             </a>
           </div>
         </div>
