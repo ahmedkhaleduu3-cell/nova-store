@@ -1,0 +1,15 @@
+{
+  "type": "object",
+  "name": "User",
+  "properties": {
+    "phone": {
+      "type": "string"
+    },
+    "discord": {
+      "type": "string"
+    },
+    "country": {
+      "type": "string"
+    }
+  }
+}
