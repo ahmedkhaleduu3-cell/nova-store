@@ -1,0 +1,144 @@
+{
+  "type": "object",
+  "name": "WebsiteRequest",
+  "properties": {
+    "request_number": {
+      "type": "string",
+      "description": "\u0631\u0642\u0645 \u0637\u0644\u0628 \u0627\u0644\u0645\u0648\u0642\u0639"
+    },
+    "user_id": {
+      "type": "string"
+    },
+    "customer_name": {
+      "type": "string"
+    },
+    "customer_email": {
+      "type": "string"
+    },
+    "customer_phone": {
+      "type": "string"
+    },
+    "customer_discord": {
+      "type": "string"
+    },
+    "site_type": {
+      "type": "string",
+      "enum": [
+        "store",
+        "company",
+        "portfolio",
+        "landing",
+        "blog",
+        "custom"
+      ],
+      "enumColors": [
+        "blue",
+        "purple",
+        "pink",
+        "green",
+        "yellow",
+        "gray"
+      ],
+      "default": "store"
+    },
+    "template_id": {
+      "type": "string",
+      "description": "\u0627\u0644\u0645\u0648\u0642\u0639 \u0627\u0644\u062c\u0627\u0647\u0632 \u0627\u0644\u0645\u062e\u062a\u0627\u0631 \u0625\u0646 \u0648\u062c\u062f"
+    },
+    "template_name": {
+      "type": "string"
+    },
+    "pages_count": {
+      "type": "number",
+      "default": 1
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "budget": {
+      "type": "number",
+      "default": 0
+    },
+    "currency": {
+      "type": "string",
+      "default": "EGP"
+    },
+    "deadline": {
+      "type": "string"
+    },
+    "reference_urls": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string",
+      "enum": [
+        "new",
+        "reviewing",
+        "accepted",
+        "in_progress",
+        "completed",
+        "rejected"
+      ],
+      "enumColors": [
+        "gray",
+        "yellow",
+        "blue",
+        "purple",
+        "green",
+        "red"
+      ],
+      "default": "new"
+    },
+    "quote_price": {
+      "type": "number",
+      "default": 0
+    },
+    "admin_note": {
+      "type": "string"
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    }
+  },
+  "required": [
+    "request_number",
+    "customer_name",
+    "description"
+  ],
+  "rls": {
+    "read": {
+      "$or": [
+        {
+          "created_by_id": "{{user.id}}"
+        },
+        {
+          "user_condition": {
+            "role": "admin"
+          }
+        }
+      ]
+    },
+    "create": {
+      "created_by_id": "{{user.id}}"
+    },
+    "update": {
+      "user_condition": {
+        "role": "admin"
+      }
+    },
+    "delete": {
+      "user_condition": {
+        "role": "admin"
+      }
+    }
+  }
+}

@@ -13,6 +13,8 @@ export default function ProductCard({ product }) {
   const price = Number(product.price || 0);
   const compare = Number(product.compare_price || 0);
   const discount = compare > price ? Math.round(((compare - price) / compare) * 100) : 0;
+  // Website products are ordered through the website request panel, never the cart.
+  const isWebsiteRequest = product.section === "websites";
 
   const handleAdd = () => {
     addToCart({
@@ -75,14 +77,24 @@ export default function ProductCard({ product }) {
               </div>
             )}
           </div>
-          <button
-            type="button"
-            onClick={handleAdd}
-            aria-label={t("أضف إلى السلة", "Add to cart")}
-            className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition-all hover:border-primary hover:bg-primary hover:text-white"
-          >
-            <Plus className="h-4 w-4" />
-          </button>
+          {isWebsiteRequest ? (
+            <Link
+              to="/request-website"
+              search={{ template: product.id }}
+              className="rounded-full border border-primary/40 bg-primary/10 px-3.5 py-2 text-[11px] font-medium text-white transition-colors hover:bg-primary"
+            >
+              {t("اطلب الموقع", "Request site")}
+            </Link>
+          ) : (
+            <button
+              type="button"
+              onClick={handleAdd}
+              aria-label={t("أضف إلى السلة", "Add to cart")}
+              className="grid h-10 w-10 place-items-center rounded-full border border-white/10 bg-white/[0.04] text-white/70 transition-all hover:border-primary hover:bg-primary hover:text-white"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+          )}
         </div>
       </div>
     </div>

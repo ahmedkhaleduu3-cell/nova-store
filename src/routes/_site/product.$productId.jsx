@@ -178,33 +178,49 @@ function ProductPage() {
             </span>
           </div>
 
-          <div className="mt-8 flex flex-wrap items-center gap-3">
-            <div className="flex h-12 items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2">
-              <button
-                type="button"
-                onClick={() => setQty((value) => Math.max(1, value - 1))}
-                className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
-                aria-label={t("تقليل", "Decrease")}
-              >
-                <Minus className="h-4 w-4" />
-              </button>
-              <span className="w-8 text-center font-mono text-sm text-white">{qty}</span>
-              <button
-                type="button"
-                onClick={() => setQty((value) => Math.min(50, value + 1))}
-                className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
-                aria-label={t("زيادة", "Increase")}
-              >
-                <Plus className="h-4 w-4" />
-              </button>
+          {product.section === "websites" ? (
+            <div className="mt-8">
+              <Button asChild className="h-12 rounded-full bg-primary px-7 text-white">
+                <Link to="/request-website" search={{ template: product.id }}>
+                  {t("اطلب هذا الموقع", "Request this website")}
+                </Link>
+              </Button>
+              <p className="mt-3 text-xs text-white/40">
+                {t(
+                  "طلب الموقع يمر عبر لوحة طلب الموقع، منفصلة عن طلبات المنتجات.",
+                  "Website requests go through the website request panel, separate from product orders.",
+                )}
+              </p>
             </div>
-            <Button onClick={add} className="h-12 rounded-full bg-primary px-7 text-white">
-              {t("أضف إلى السلة", "Add to cart")}
-            </Button>
-            <Button onClick={buyNow} variant="outline" className="h-12 rounded-full border-white/20 px-7 text-white hover:bg-white/5">
-              {t("اطلب الآن", "Order now")}
-            </Button>
-          </div>
+          ) : (
+            <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="flex h-12 items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-2">
+                <button
+                  type="button"
+                  onClick={() => setQty((value) => Math.max(1, value - 1))}
+                  className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+                  aria-label={t("تقليل", "Decrease")}
+                >
+                  <Minus className="h-4 w-4" />
+                </button>
+                <span className="w-8 text-center font-mono text-sm text-white">{qty}</span>
+                <button
+                  type="button"
+                  onClick={() => setQty((value) => Math.min(50, value + 1))}
+                  className="grid h-8 w-8 place-items-center rounded-full text-white/60 hover:bg-white/10 hover:text-white"
+                  aria-label={t("زيادة", "Increase")}
+                >
+                  <Plus className="h-4 w-4" />
+                </button>
+              </div>
+              <Button onClick={add} className="h-12 rounded-full bg-primary px-7 text-white">
+                {t("أضف إلى السلة", "Add to cart")}
+              </Button>
+              <Button onClick={buyNow} variant="outline" className="h-12 rounded-full border-white/20 px-7 text-white hover:bg-white/5">
+                {t("اطلب الآن", "Order now")}
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 

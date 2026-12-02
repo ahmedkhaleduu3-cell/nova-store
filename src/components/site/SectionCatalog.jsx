@@ -7,7 +7,7 @@ import { Image } from "@/components/ui/image";
 import ProductCard from "@/components/site/ProductCard";
 import EmptyState from "@/components/site/EmptyState";
 
-export default function SectionCatalog({ section, titleAr, titleEn, subAr, subEn, image }) {
+export default function SectionCatalog({ section, titleAr, titleEn, subAr, subEn, image, cta }) {
   const { t, lang } = useLang();
   const [activeCategory, setActiveCategory] = useState("all");
   const [search, setSearch] = useState("");
@@ -64,6 +64,8 @@ export default function SectionCatalog({ section, titleAr, titleEn, subAr, subEn
           </p>
         </div>
       </section>
+
+      {cta}
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-8 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">

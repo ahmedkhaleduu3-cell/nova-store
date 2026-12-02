@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import SectionCatalog from "@/components/site/SectionCatalog";
+import WebsiteRequestCta from "@/components/site/WebsiteRequestCta";
 
 const IMAGE =
   "https://media.base44.com/images/public/6b10387ae9dc60537743179f/3764be0b4dc43d6b5893971aa7d3103b_generated_5b1fc4af.png";
@@ -23,6 +24,7 @@ function WebsitesPage() {
       subAr="مواقع شركات، متاجر إلكترونية، وPortfolio وLanding Pages — تصميم وبرمجة حسب طلبك."
       subEn="Corporate sites, online stores, portfolios and landing pages, designed and built to order."
       image={IMAGE}
+      cta={<WebsiteRequestCta />}
     />
   );
 }

@@ -6,6 +6,7 @@ import {
   CreditCard,
   FileText,
   FolderTree,
+  Globe,
   LayoutDashboard,
   MessageSquare,
   Package,
@@ -22,6 +23,7 @@ import { claimOwnerRole } from "@/lib/server-fns";
 const NAV = [
   { to: "/admin", label: "نظرة عامة", icon: LayoutDashboard, exact: true },
   { to: "/admin/orders", label: "الطلبات", icon: ShoppingBag },
+  { to: "/admin/website-requests", label: "طلبات المواقع", icon: Globe },
   { to: "/admin/products", label: "المنتجات", icon: Package },
   { to: "/admin/categories", label: "الأقسام الفرعية", icon: FolderTree },
   { to: "/admin/payments", label: "طرق الدفع", icon: CreditCard },

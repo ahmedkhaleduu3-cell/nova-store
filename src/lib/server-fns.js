@@ -332,3 +332,88 @@ export const notifyCustomer = createServerFn({ method: "POST" })
     });
     return { id: notification.id };
   });
+
+const SITE_TYPE_VALUES = ["store", "company", "portfolio", "landing", "blog", "custom"];
+
+function makeRequestNumber() {
+  const stamp = Date.now().toString(36).toUpperCase().slice(-5);
+  const rand = Math.random().toString(36).toUpperCase().slice(2, 5);
+  return `WR-${stamp}${rand}`;
+}
+
+export const createWebsiteRequest = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      site_type: z.enum(SITE_TYPE_VALUES),
+      template_id: z.string().max(80).optional().default(""),
+      template_name: z.string().max(200).optional().default(""),
+      pages_count: z.number().int().min(1).max(200),
+      features: z.array(z.string().max(60)).max(20).optional().default([]),
+      budget: z.number().min(0).max(10000000).optional().default(0),
+      currency: z.string().max(8).optional().default("EGP"),
+      deadline: z.string().max(40).optional().default(""),
+      reference_urls: z.string().max(600).optional().default(""),
+      description: z.string().min(10).max(3000),
+      customer_name: z.string().min(2).max(120),
+      customer_phone: z.string().max(40).optional().default(""),
+      customer_discord: z.string().max(80).optional().default(""),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const user = context.user;
+    const request = await context.getBase44().entities.WebsiteRequest.create({
+      ...data,
+      request_number: makeRequestNumber(),
+      user_id: user.id,
+      customer_email: user.email,
+      status: "new",
+      quote_price: 0,
+      history: [{ status: "new", note: "تم إرسال طلب الموقع", date: new Date().toISOString() }],
+    });
+
+    await context.getBase44().asServiceRole.entities.Notification.create({
+      user_id: user.id,
+      title: "تم استلام طلب الموقع",
+      message: `طلب الموقع ${request.request_number} وصلنا بنجاح. سنراجعه ونرسل لك عرض السعر.`,
+      type: "system",
+    });
+
+    return { id: request.id, request_number: request.request_number };
+  });
+
+export const updateWebsiteRequest = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(
+    z.object({
+      request_id: z.string().min(1).max(80),
+      status: z.enum(STATUS_VALUES),
+      quote_price: z.number().min(0).max(10000000).optional(),
+      admin_note: z.string().max(1000).optional(),
+      note: z.string().max(600).optional().default(""),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    if (!isAdminUser(context.user)) throw Object.assign(new Error("غير مصرح"), { status: 403 });
+    const service = context.getBase44().asServiceRole;
+    const request = await service.entities.WebsiteRequest.get(data.request_id);
+    const history = [
+      ...(request.history || []),
+      { status: data.status, note: data.note || "", date: new Date().toISOString() },
+    ];
+    const patch = { status: data.status, history };
+    if (data.quote_price !== undefined) patch.quote_price = data.quote_price;
+    if (data.admin_note !== undefined) patch.admin_note = data.admin_note;
+    const updated = await service.entities.WebsiteRequest.update(request.id, patch);
+
+    if (request.user_id) {
+      const quote = Number(data.quote_price || 0);
+      await service.entities.Notification.create({
+        user_id: request.user_id,
+        title: `تحديث طلب الموقع ${request.request_number}`,
+        message: `حالة طلب الموقع الآن: ${STATUS_LABELS[data.status]}${quote > 0 ? ` — عرض السعر ${quote} ${request.currency || "EGP"}` : ""}${data.note ? ` — ${data.note}` : ""}`,
+        type: "system",
+      });
+    }
+    return { status: updated.status };
+  });
