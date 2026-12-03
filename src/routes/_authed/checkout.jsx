@@ -42,7 +42,6 @@ function CheckoutPage() {
   const [discount, setDiscount] = useState(null);
   const [checking, setChecking] = useState(false);
   const [creating, setCreating] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [order, setOrder] = useState(null);
   const [placed, setPlaced] = useState(null);
   const [error, setError] = useState("");
@@ -125,7 +124,7 @@ function CheckoutPage() {
     setStep((current) => Math.min(current + 1, 3));
   };
 
-  const issueOrder = async () => {
+  const submitOrder = async ({ reference, proof }) => {
     setError("");
     if (!paymentMethodId) {
       setError(t("اختر طريقة الدفع أولاً", "Choose a payment method first"));
@@ -151,34 +150,36 @@ function CheckoutPage() {
           customer_discord: form.customer_discord,
           note: form.note,
           discount_code: discount?.code || "",
+          transfer_reference: reference || "",
         },
       });
+
+      if (proof) {
+        try {
+          const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file: proof });
+          await attachFn({
+            data: {
+              order_id: result.id,
+              file_uri,
+              note: reference ? `رقم العملية: ${reference}` : "",
+            },
+          });
+        } catch (err) {
+          toast.error(
+            err?.message || t("تعذر رفع إثبات الدفع، ارفعه من صفحة الطلب", "Could not upload the proof; upload it from the order page"),
+          );
+        }
+      }
 
       setPlaced({ items, subtotal, currency, total: Math.max(subtotal - discountAmount, 0) });
       setOrder(result);
       clear();
-      toast.success(t("تم إصدار رقم طلبك", "Your order number is ready"));
+      toast.success(t("تم إرسال طلبك", "Your order has been submitted"));
+      navigate({ to: "/orders/$orderId", params: { orderId: result.id } });
     } catch (err) {
       setError(err?.message || t("تعذر إنشاء الطلب، حاول مرة أخرى", "Could not create the order"));
     } finally {
       setCreating(false);
-    }
-  };
-
-  const uploadProof = async (event) => {
-    const file = event.target.files?.[0];
-    if (!file || !order) return;
-    setUploading(true);
-    try {
-      const { file_uri } = await base44.integrations.Core.UploadPrivateFile({ file });
-      await attachFn({ data: { order_id: order.id, file_uri } });
-      toast.success(t("تم استلام إثبات الدفع", "Payment proof received"));
-      navigate({ to: "/orders/$orderId", params: { orderId: order.id } });
-    } catch (err) {
-      toast.error(err?.message || t("تعذر رفع الملف", "Could not upload the file"));
-    } finally {
-      setUploading(false);
-      event.target.value = "";
     }
   };
 
@@ -234,9 +235,9 @@ function CheckoutPage() {
               selectedId={paymentMethodId}
               onSelect={setPaymentMethodId}
               method={selectedMethod}
-              order={order}
-              uploading={uploading}
-              onUpload={uploadProof}
+              submitting={creating}
+              onSubmit={submitOrder}
+              onPrev={() => setStep(2)}
             />
           )}
         </div>
@@ -273,34 +274,10 @@ function CheckoutPage() {
               </Button>
             </div>
           )}
-          {step === 3 && !order && (
-            <div className="space-y-2">
-              <Button
-                type="button"
-                onClick={issueOrder}
-                disabled={creating}
-                className="h-12 w-full rounded-xl bg-primary text-white"
-              >
-                {creating ? t("جارٍ إصدار الرقم...", "Issuing...") : t("إصدار رقم الطلب", "Issue order number")}
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                onClick={() => setStep(2)}
-                className="h-10 w-full rounded-xl text-xs text-white/60"
-              >
-                {t("رجوع للتأكيد", "Back to confirmation")}
-              </Button>
-            </div>
-          )}
-          {step === 3 && order && (
-            <Link
-              to="/orders/$orderId"
-              params={{ orderId: order.id }}
-              className="flex h-11 items-center justify-center rounded-xl border border-white/15 text-xs text-white/70 transition-colors hover:border-white/30 hover:text-white"
-            >
-              {t("متابعة الطلب من صفحة الطلب", "Open the order page")}
-            </Link>
+          {step === 3 && (
+            <p className="text-[11px] leading-relaxed text-white/40">
+              {t("بعد الإرسال نراجع التحويل ونبدأ التنفيذ.", "After submitting, we verify the transfer and start.")}
+            </p>
           )}
         </OrderSummaryCard>
       </div>

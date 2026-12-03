@@ -69,6 +69,7 @@ export const createOrder = createServerFn({ method: "POST" })
       customer_discord: z.string().max(80).optional().default(""),
       note: z.string().max(800).optional().default(""),
       discount_code: z.string().max(40).optional().default(""),
+      transfer_reference: z.string().max(60).optional().default(""),
     }),
   )
   .handler(async ({ data, context }) => {
@@ -140,6 +141,7 @@ export const createOrder = createServerFn({ method: "POST" })
       customer_phone: data.customer_phone,
       customer_discord: data.customer_discord,
       note: data.note,
+      payment_note: data.transfer_reference,
       items,
       subtotal,
       discount_code: discount ? discount.code : "",
