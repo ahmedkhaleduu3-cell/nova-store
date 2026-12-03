@@ -250,6 +250,16 @@ export const updateOrderStatus = createServerFn({ method: "POST" })
     return { status: updated.status };
   });
 
+export const adminDeleteOrder = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ order_id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    if (!isAdminUser(context.user)) throw Object.assign(new Error("غير مصرح"), { status: 403 });
+    const service = context.getBase44().asServiceRole;
+    await service.entities.Order.delete(data.order_id);
+    return { deleted: true };
+  });
+
 export const submitReview = createServerFn({ method: "POST" })
   .middleware([requireUser])
   .validator(

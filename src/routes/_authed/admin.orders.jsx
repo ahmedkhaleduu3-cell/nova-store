@@ -6,7 +6,8 @@ import { ExternalLink, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { formatPrice, formatDate, ORDER_STATUS_ORDER, ORDER_STATUS } from "@/lib/format";
-import { updateOrderStatus } from "@/lib/server-fns";
+import { adminDeleteOrder, updateOrderStatus } from "@/lib/server-fns";
+import ConfirmDelete from "@/components/site/ConfirmDelete";
 import { AdminCard, AdminHeader, Field, inputClass, textareaClass } from "@/components/admin/AdminUI";
 import StatusBadge from "@/components/site/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ export const Route = createFileRoute("/_authed/admin/orders")({
 function AdminOrders() {
   const queryClient = useQueryClient();
   const updateFn = useServerFn(updateOrderStatus);
+  const deleteFn = useServerFn(adminDeleteOrder);
   const [statusFilter, setStatusFilter] = useState("all");
   const [selected, setSelected] = useState(null);
   const [nextStatus, setNextStatus] = useState("reviewing");
@@ -59,6 +61,19 @@ function AdminOrders() {
       toast.error(error?.message || "تعذر تحديث الطلب");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!selected) return;
+    try {
+      await deleteFn({ data: { order_id: selected.id } });
+      await queryClient.invalidateQueries({ queryKey: ["admin-orders"] });
+      await queryClient.invalidateQueries({ queryKey: ["admin-stats"] });
+      toast.success("تم حذف الطلب نهائياً");
+      setSelected(null);
+    } catch (error) {
+      toast.error(error?.message || "تعذر حذف الطلب");
     }
   };
 
@@ -219,6 +234,16 @@ function AdminOrders() {
               <Button onClick={save} disabled={saving} className="h-11 w-full rounded-xl bg-primary text-white">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "حفظ وتحديث الحالة"}
               </Button>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+                <p className="text-[11px] text-white/35">حذف الطلب يزيله نهائياً من سجل العملاء.</p>
+                <ConfirmDelete
+                  label="حذف الطلب"
+                  title={`حذف الطلب ${selected.order_number}؟`}
+                  description="سيتم حذف هذا الطلب نهائياً ولا يمكن استعادته أو الرجوع فيه."
+                  onConfirm={remove}
+                />
+              </div>
             </div>
           )}
         </DialogContent>
