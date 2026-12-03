@@ -333,7 +333,20 @@ export const notifyCustomer = createServerFn({ method: "POST" })
     return { id: notification.id };
   });
 
-const SITE_TYPE_VALUES = ["store", "company", "portfolio", "landing", "blog", "custom"];
+const SITE_TYPE_VALUES = [
+  "fashion",
+  "restaurants",
+  "discord_stores",
+  "discord_services",
+  "discord_servers",
+  "gaming",
+  "corporate",
+  "personal_brand",
+  "electronics",
+  "design_services",
+  "realestate",
+  "booking_services",
+];
 
 function makeRequestNumber() {
   const stamp = Date.now().toString(36).toUpperCase().slice(-5);

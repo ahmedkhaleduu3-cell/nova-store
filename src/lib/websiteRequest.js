@@ -1,10 +1,16 @@
 export const SITE_TYPES = [
-  { value: "store", ar: "متجر إلكتروني", en: "Online store" },
-  { value: "company", ar: "موقع شركة", en: "Company site" },
-  { value: "portfolio", ar: "بورتفوليو / أعمالي", en: "Portfolio" },
-  { value: "landing", ar: "صفحة هبوط", en: "Landing page" },
-  { value: "blog", ar: "مدونة / أخبار", en: "Blog" },
-  { value: "custom", ar: "فكرة مخصصة", en: "Custom idea" },
+  { value: "fashion", ar: "مواقع محلات الملابس والأزياء", en: "Clothing & fashion stores" },
+  { value: "restaurants", ar: "مواقع المطاعم والكافيهات", en: "Restaurants & cafés" },
+  { value: "discord_stores", ar: "مواقع متاجر Discord", en: "Discord store sites" },
+  { value: "discord_services", ar: "محلات بيع وشحن خدمات Discord", en: "Discord services & top-up shops" },
+  { value: "discord_servers", ar: "مواقع سيرفرات Discord", en: "Discord server sites" },
+  { value: "gaming", ar: "متاجر الألعاب والشحن", en: "Gaming & top-up stores" },
+  { value: "corporate", ar: "مواقع الشركات والمؤسسات", en: "Corporate & organization sites" },
+  { value: "personal_brand", ar: "مواقع البراندات الشخصية", en: "Personal brand sites" },
+  { value: "electronics", ar: "متاجر المنتجات الإلكترونية", en: "Electronics stores" },
+  { value: "design_services", ar: "خدمات التصميم والجرافيك", en: "Design & graphics services" },
+  { value: "realestate", ar: "مواقع العقارات", en: "Real estate sites" },
+  { value: "booking_services", ar: "مواقع الحجوزات والخدمات", en: "Booking & services sites" },
 ];
 
 export const REQUEST_FEATURES = [

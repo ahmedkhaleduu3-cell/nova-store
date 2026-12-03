@@ -17,7 +17,7 @@ const emptyForm = (user) => ({
   customer_name: user?.full_name || "",
   customer_phone: "",
   customer_discord: "",
-  site_type: "store",
+  site_type: "fashion",
   budget: 10000,
   colors_text: "",
   deadline: "",

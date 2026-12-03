@@ -24,22 +24,34 @@
     "site_type": {
       "type": "string",
       "enum": [
-        "store",
-        "company",
-        "portfolio",
-        "landing",
-        "blog",
-        "custom"
+        "fashion",
+        "restaurants",
+        "discord_stores",
+        "discord_services",
+        "discord_servers",
+        "gaming",
+        "corporate",
+        "personal_brand",
+        "electronics",
+        "design_services",
+        "realestate",
+        "booking_services"
       ],
       "enumColors": [
+        "pink",
+        "yellow",
+        "purple",
         "blue",
         "purple",
-        "pink",
         "green",
+        "blue",
+        "pink",
+        "gray",
         "yellow",
-        "gray"
+        "green",
+        "blue"
       ],
-      "default": "store"
+      "default": "fashion"
     },
     "template_id": {
       "type": "string",
