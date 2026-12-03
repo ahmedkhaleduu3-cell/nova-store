@@ -35,6 +35,8 @@ export default function RequestWizard({ user, template, signedIn, onCreated }) {
   const [logo, setLogo] = useState(null);
   const [images, setImages] = useState([]);
   const [payment, setPayment] = useState("contact");
+  const [reference, setReference] = useState("");
+  const [proof, setProof] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
@@ -51,8 +53,15 @@ export default function RequestWizard({ user, template, signedIn, onCreated }) {
 
   const paymentOptions = [
     { value: "contact", label: t("سأدفع عند التواصل", "I'll pay after contact") },
-    ...(methodsQuery.data || []).map((method) => ({ value: method.id, label: method.name })),
+    ...(methodsQuery.data || []).map((method) => ({
+      value: method.id,
+      label: method.name,
+      account_details: method.account_details || "",
+      instructions: method.instructions || "",
+    })),
   ];
+
+  const selectedMethod = paymentOptions.find((entry) => entry.value === payment) || null;
 
   const steps = [t("بياناتك", "Your details"), t("المشروع", "The project"), t("الملفات", "Files"), t("الدفع", "Payment")];
 
@@ -97,7 +106,8 @@ export default function RequestWizard({ user, template, signedIn, onCreated }) {
       for (const image of images.slice(0, 5)) {
         reference_images.push(await upload(image));
       }
-      const paymentOption = paymentOptions.find((entry) => entry.value === payment);
+      const paymentOption = selectedMethod;
+      const payment_proof = proof ? await upload(proof) : "";
 
       const result = await createFn({
         data: {
@@ -121,6 +131,8 @@ export default function RequestWizard({ user, template, signedIn, onCreated }) {
           reference_images,
           payment_method: payment,
           payment_method_name: paymentOption?.label || "",
+          transfer_reference: reference,
+          payment_proof,
         },
       });
 
@@ -128,6 +140,8 @@ export default function RequestWizard({ user, template, signedIn, onCreated }) {
       setLogo(null);
       setImages([]);
       setPayment("contact");
+      setReference("");
+      setProof(null);
       setStep(1);
       toast.success(t("تم إرسال طلب الموقع", "Website request sent"));
       onCreated?.(result);
@@ -155,7 +169,16 @@ export default function RequestWizard({ user, template, signedIn, onCreated }) {
           />
         )}
         {step === 4 && (
-          <StepPayment options={paymentOptions} value={payment} onChange={setPayment} />
+          <StepPayment
+            options={paymentOptions}
+            value={payment}
+            onChange={setPayment}
+            method={selectedMethod}
+            reference={reference}
+            onReference={(event) => setReference(event.target.value)}
+            proof={proof}
+            onProof={(event) => setProof(event.target.files?.[0] || null)}
+          />
         )}
       </div>
 

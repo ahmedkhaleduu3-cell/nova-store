@@ -209,7 +209,12 @@ function AdminWebsiteRequests() {
                 {selected.site_phone && <p>هاتف الموقع: {selected.site_phone}</p>}
                 {selected.domain && <p>الدومين: {selected.domain}</p>}
                 {selected.payment_method_name && <p>طريقة الدفع: {selected.payment_method_name}</p>}
-                {(selected.logo_uri || (selected.reference_images || []).length > 0) && (
+                {selected.transfer_reference && (
+                  <p>
+                    رقم عملية التحويل: <span className="font-mono text-white/80">{selected.transfer_reference}</span>
+                  </p>
+                )}
+                {(selected.logo_uri || selected.payment_proof || (selected.reference_images || []).length > 0) && (
                   <div className="mt-2 flex flex-wrap gap-2">
                     {selected.logo_uri && (
                       <button
@@ -218,6 +223,15 @@ function AdminWebsiteRequests() {
                         className="rounded-lg border border-white/15 px-2.5 py-1 text-[11px] text-white/70 hover:border-primary/50"
                       >
                         فتح الشعار
+                      </button>
+                    )}
+                    {selected.payment_proof && (
+                      <button
+                        type="button"
+                        onClick={() => openFile(selected.payment_proof)}
+                        className="rounded-lg border border-primary/40 px-2.5 py-1 text-[11px] text-primary hover:border-primary/70"
+                      >
+                        إثبات التحويل
                       </button>
                     )}
                     {(selected.reference_images || []).map((uri, index) => (

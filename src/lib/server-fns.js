@@ -361,6 +361,8 @@ export const createWebsiteRequest = createServerFn({ method: "POST" })
       reference_images: z.array(z.string().max(1000)).max(5).optional().default([]),
       payment_method: z.string().max(40).optional().default("contact"),
       payment_method_name: z.string().max(80).optional().default(""),
+      transfer_reference: z.string().max(60).optional().default(""),
+      payment_proof: z.string().max(1000).optional().default(""),
       budget: z.number().min(0).max(10000000).optional().default(0),
       currency: z.string().max(8).optional().default("EGP"),
       deadline: z.string().max(40).optional().default(""),
