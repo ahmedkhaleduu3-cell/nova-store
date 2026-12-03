@@ -7,7 +7,8 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { formatPrice, formatDate, ORDER_STATUS, ORDER_STATUS_ORDER } from "@/lib/format";
 import { siteTypeLabel, featureLabel, styleLabel, paletteLabel } from "@/lib/websiteRequest";
-import { updateWebsiteRequest } from "@/lib/server-fns";
+import { adminDeleteWebsiteRequest, updateWebsiteRequest } from "@/lib/server-fns";
+import ConfirmDelete from "@/components/site/ConfirmDelete";
 import { AdminCard, AdminHeader, Field, inputClass, textareaClass } from "@/components/admin/AdminUI";
 import StatusBadge from "@/components/site/StatusBadge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +21,7 @@ export const Route = createFileRoute("/_authed/admin/website-requests")({
 function AdminWebsiteRequests() {
   const queryClient = useQueryClient();
   const updateFn = useServerFn(updateWebsiteRequest);
+  const deleteFn = useServerFn(adminDeleteWebsiteRequest);
   const [statusFilter, setStatusFilter] = useState("all");
   const [selected, setSelected] = useState(null);
   const [nextStatus, setNextStatus] = useState("reviewing");
@@ -76,6 +78,18 @@ function AdminWebsiteRequests() {
       toast.error(error?.message || "تعذر تحديث طلب الموقع");
     } finally {
       setSaving(false);
+    }
+  };
+
+  const remove = async () => {
+    if (!selected) return;
+    try {
+      await deleteFn({ data: { request_id: selected.id } });
+      await queryClient.invalidateQueries({ queryKey: ["admin-website-requests"] });
+      toast.success("تم حذف طلب الموقع نهائياً");
+      setSelected(null);
+    } catch (error) {
+      toast.error(error?.message || "تعذر حذف طلب الموقع");
     }
   };
 
@@ -306,6 +320,16 @@ function AdminWebsiteRequests() {
               <Button onClick={save} disabled={saving} className="h-11 w-full rounded-xl bg-primary text-white">
                 {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : "حفظ وإشعار العميل"}
               </Button>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.07] pt-4">
+                <p className="text-[11px] text-white/35">حذف الطلب يزيله نهائياً من سجل العملاء.</p>
+                <ConfirmDelete
+                  label="حذف الطلب"
+                  title={`حذف الطلب ${selected.request_number}؟`}
+                  description="سيتم حذف طلب الموقع نهائياً ولا يمكن استعادته أو الرجوع فيه."
+                  onConfirm={remove}
+                />
+              </div>
             </div>
           )}
         </DialogContent>
