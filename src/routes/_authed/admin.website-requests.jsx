@@ -28,6 +28,15 @@ function AdminWebsiteRequests() {
   const [adminNote, setAdminNote] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const openFile = async (uri) => {
+    try {
+      const { signed_url } = await base44.integrations.Core.CreateFileSignedUrl({ file_uri: uri });
+      window.open(signed_url, "_blank", "noopener");
+    } catch {
+      toast.error("تعذر فتح الملف");
+    }
+  };
+
   const requestsQuery = useQuery({
     queryKey: ["admin-website-requests", statusFilter],
     queryFn: async () => {
@@ -180,6 +189,7 @@ function AdminWebsiteRequests() {
                     النمط: <span className="text-white/80">{styleLabel(selected.style, "ar")}</span>
                   </span>
                   <span className="text-white/40">{paletteLabel(selected.palette_name, "ar")}</span>
+                  {selected.colors_text && <span className="text-white/80">الألوان: {selected.colors_text}</span>}
                   <span className="flex gap-1.5">
                     {(selected.palette || []).map((color) => (
                       <span
@@ -198,6 +208,30 @@ function AdminWebsiteRequests() {
                 )}
                 {selected.site_phone && <p>هاتف الموقع: {selected.site_phone}</p>}
                 {selected.domain && <p>الدومين: {selected.domain}</p>}
+                {selected.payment_method_name && <p>طريقة الدفع: {selected.payment_method_name}</p>}
+                {(selected.logo_uri || (selected.reference_images || []).length > 0) && (
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {selected.logo_uri && (
+                      <button
+                        type="button"
+                        onClick={() => openFile(selected.logo_uri)}
+                        className="rounded-lg border border-white/15 px-2.5 py-1 text-[11px] text-white/70 hover:border-primary/50"
+                      >
+                        فتح الشعار
+                      </button>
+                    )}
+                    {(selected.reference_images || []).map((uri, index) => (
+                      <button
+                        key={uri}
+                        type="button"
+                        onClick={() => openFile(uri)}
+                        className="rounded-lg border border-white/15 px-2.5 py-1 text-[11px] text-white/70 hover:border-primary/50"
+                      >
+                        صورة {index + 1}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {Number(selected.rating) > 0 && (
                   <p className="mt-2 text-amber-300">
                     تقييم العميل: {selected.rating}/5

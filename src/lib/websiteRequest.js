@@ -8,14 +8,26 @@ export const SITE_TYPES = [
 ];
 
 export const REQUEST_FEATURES = [
-  { value: "cart", ar: "سلة ودفع إلكتروني", en: "Cart & checkout" },
+  { value: "cart", ar: "سلة شراء ودفع", en: "Cart & checkout" },
+  { value: "booking", ar: "نظام حجز مواعيد", en: "Booking system" },
   { value: "dashboard", ar: "لوحة تحكم", en: "Admin dashboard" },
-  { value: "auth", ar: "حسابات للعملاء", en: "Customer accounts" },
-  { value: "multilang", ar: "أكثر من لغة", en: "Multi-language" },
-  { value: "seo", ar: "تهيئة لمحركات البحث", en: "SEO setup" },
-  { value: "design", ar: "تصميم مخصص بالكامل", en: "Fully custom design" },
-  { value: "links", ar: "ربط ديسكورد / واتساب", en: "Discord / WhatsApp links" },
-  { value: "hosting", ar: "استضافة ودومين", en: "Hosting & domain" },
+  { value: "payment", ar: "دفع إلكتروني", en: "Online payments" },
+  { value: "multilang", ar: "تعدد اللغات", en: "Multi-language" },
+  { value: "blog", ar: "مدونة / مقالات", en: "Blog / articles" },
+  { value: "discord", ar: "ربط Discord", en: "Discord integration" },
+  { value: "chat", ar: "شات مباشر", en: "Live chat" },
+  { value: "seo", ar: "تحسين SEO", en: "SEO setup" },
+  { value: "gallery", ar: "معرض أعمال", en: "Portfolio gallery" },
+  { value: "login", ar: "تسجيل دخول العملاء", en: "Customer login" },
+  { value: "notifications", ar: "إشعارات بريدية", en: "Email notifications" },
+];
+
+export const BUDGET_OPTIONS = [
+  { value: 5000, ar: "أقل من 5,000 ج.م", en: "Under 5,000 EGP" },
+  { value: 10000, ar: "5,000 – 10,000 ج.م", en: "5,000 – 10,000 EGP" },
+  { value: 20000, ar: "10,000 – 20,000 ج.م", en: "10,000 – 20,000 EGP" },
+  { value: 50000, ar: "20,000 – 50,000 ج.م", en: "20,000 – 50,000 EGP" },
+  { value: 100000, ar: "أكثر من 50,000 ج.م", en: "Over 50,000 EGP" },
 ];
 
 export const SITE_STYLES = [
