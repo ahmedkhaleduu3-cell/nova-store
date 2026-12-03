@@ -470,6 +470,32 @@ export const rateWebsiteRequest = createServerFn({ method: "POST" })
     return { rating: updated.rating };
   });
 
+export const cancelOrder = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ order_id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const order = await service.entities.Order.get(data.order_id);
+    if (!order || (order.user_id !== context.user.id && order.created_by_id !== context.user.id)) {
+      throw new Error("الطلب غير موجود");
+    }
+    await service.entities.Order.delete(order.id);
+    return { deleted: true };
+  });
+
+export const cancelWebsiteRequest = createServerFn({ method: "POST" })
+  .middleware([requireUser])
+  .validator(z.object({ request_id: z.string().min(1).max(80) }))
+  .handler(async ({ data, context }) => {
+    const service = context.getBase44().asServiceRole;
+    const request = await service.entities.WebsiteRequest.get(data.request_id);
+    if (!request || (request.user_id !== context.user.id && request.created_by_id !== context.user.id)) {
+      throw new Error("الطلب غير موجود");
+    }
+    await service.entities.WebsiteRequest.delete(request.id);
+    return { deleted: true };
+  });
+
 export const listWebsiteRatings = createServerFn({ method: "GET" }).handler(async ({ context }) => {
   const service = context.getBase44().asServiceRole;
   const page = await service.entities.WebsiteRequest.filter({ rating: { $gte: 1 } }, { sort: "-rated_at", limit: 100 });

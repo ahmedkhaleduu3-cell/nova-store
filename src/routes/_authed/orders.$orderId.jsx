@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { ArrowLeft, CheckCircle2, Clock, Loader2, Star, Upload } from "lucide-react";
@@ -7,8 +7,9 @@ import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { useLang } from "@/lib/i18n";
 import { formatPrice, formatDate, ORDER_STATUS } from "@/lib/format";
-import { attachPaymentProof, submitReview } from "@/lib/server-fns";
+import { attachPaymentProof, cancelOrder, submitReview } from "@/lib/server-fns";
 import StatusBadge from "@/components/site/StatusBadge";
+import ConfirmDelete from "@/components/site/ConfirmDelete";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/_authed/orders/$orderId")({
@@ -64,7 +65,9 @@ function OrderDetailPage() {
   const { orderId } = Route.useParams();
   const { t } = useLang();
   const queryClient = useQueryClient();
+  const navigate = useNavigate();
   const attachFn = useServerFn(attachPaymentProof);
+  const cancelFn = useServerFn(cancelOrder);
   const [uploading, setUploading] = useState(false);
   const [reviewed, setReviewed] = useState([]);
 
@@ -94,6 +97,17 @@ function OrderDetailPage() {
     } finally {
       setUploading(false);
       event.target.value = "";
+    }
+  };
+
+  const removeOrder = async () => {
+    try {
+      await cancelFn({ data: { order_id: orderId } });
+      await queryClient.invalidateQueries({ queryKey: ["orders"] });
+      toast.success(t("تم حذف الطلب", "Order deleted"));
+      navigate({ to: "/orders" });
+    } catch (error) {
+      toast.error(error?.message || t("تعذر حذف الطلب", "Could not delete the order"));
     }
   };
 
@@ -246,6 +260,27 @@ function OrderDetailPage() {
           </section>
         </div>
       </div>
+
+      <section className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.02] p-5">
+        <div>
+          <h2 className="text-sm font-semibold text-white">{t("إلغاء الطلب", "Cancel order")}</h2>
+          <p className="mt-1 text-xs text-white/45">
+            {t(
+              "تقدر تلغي الطلب وتمسحه من حسابك ومن الموقع.",
+              "You can cancel the order and remove it from your account and the site.",
+            )}
+          </p>
+        </div>
+        <ConfirmDelete
+          label={t("إلغاء وحذف الطلب", "Cancel & delete order")}
+          title={t("حذف الطلب نهائياً؟", "Delete this order?")}
+          description={t(
+            "هيتشال الطلب من حسابك ومن الموقع نهائياً ولا يمكن استرجاعه.",
+            "This order will be permanently removed from your account and the site.",
+          )}
+          onConfirm={removeOrder}
+        />
+      </section>
     </div>
   );
 }

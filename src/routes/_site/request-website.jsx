@@ -1,15 +1,19 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { CheckCircle2, LogIn } from "lucide-react";
+import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
 import { useLang } from "@/lib/i18n";
 import { formatDate, formatPrice } from "@/lib/format";
 import { siteTypeLabel } from "@/lib/websiteRequest";
+import { cancelWebsiteRequest } from "@/lib/server-fns";
 import RequestWizard from "@/components/site/website-request/RequestWizard";
 import WebsiteRatingForm from "@/components/site/WebsiteRating";
 import StatusBadge from "@/components/site/StatusBadge";
+import ConfirmDelete from "@/components/site/ConfirmDelete";
 
 export const Route = createFileRoute("/_site/request-website")({
   ssr: false,
@@ -33,7 +37,18 @@ function RequestWebsitePage() {
   const { user, isAuthenticated, isLoadingAuth, navigateToLogin } = useAuth();
   const { t, lang } = useLang();
   const queryClient = useQueryClient();
+  const cancelRequestFn = useServerFn(cancelWebsiteRequest);
   const [created, setCreated] = useState(null);
+
+  const removeRequest = async (requestId) => {
+    try {
+      await cancelRequestFn({ data: { request_id: requestId } });
+      await queryClient.invalidateQueries({ queryKey: ["my-website-requests"] });
+      toast.success(t("تم حذف الطلب", "Request deleted"));
+    } catch (error) {
+      toast.error(error?.message || t("تعذر حذف الطلب", "Could not delete the request"));
+    }
+  };
 
   const templateQuery = useQuery({
     queryKey: ["request-template", templateId],
@@ -133,12 +148,21 @@ function RequestWebsitePage() {
                           {request.template_name ? ` · ${request.template_name}` : ""}
                         </p>
                       </div>
-                      <div className="flex items-center gap-4">
+                      <div className="flex flex-wrap items-center gap-3">
                         {Number(request.quote_price) > 0 && (
                           <span className="font-mono text-xs text-primary">{formatPrice(request.quote_price, request.currency)}</span>
                         )}
                         <span className="text-[11px] text-white/35">{formatDate(request.created_date)}</span>
                         <StatusBadge status={request.status} />
+                        <ConfirmDelete
+                          label={t("إلغاء وحذف الطلب", "Cancel & delete")}
+                          title={t("حذف طلب الموقع نهائياً؟", "Delete this website request?")}
+                          description={t(
+                            "هيتشال الطلب من حسابك ومن الموقع نهائياً ولا يمكن استرجاعه.",
+                            "This request will be permanently removed from your account and the site.",
+                          )}
+                          onConfirm={() => removeRequest(request.id)}
+                        />
                       </div>
                     </div>
                     {request.status === "completed" && (
