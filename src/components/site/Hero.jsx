@@ -34,6 +34,12 @@ export default function Hero() {
         aria-hidden="true"
       />
 
+      <div className="pointer-events-none absolute inset-0 -z-20 overflow-hidden" aria-hidden="true">
+        <div className="animate-aurora absolute -top-32 start-[-12%] h-[560px] w-[560px] rounded-full bg-primary/25 blur-[140px]" />
+        <div className="animate-aurora absolute bottom-[-18%] end-[-8%] h-[480px] w-[480px] rounded-full bg-[#7ad4ff]/20 blur-[150px] [animation-delay:-8s]" />
+        <div className="nova-grid absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_50%_65%,black,transparent_72%)]" />
+      </div>
+
       <ClientOnly>
         <Suspense fallback={null}>
           <NovaScene className="pointer-events-none absolute inset-0 -z-10 h-full w-full opacity-70" />
@@ -79,7 +85,7 @@ export default function Hero() {
         <div className="fade-up fade-up-3 mt-9 flex flex-wrap items-center justify-center gap-3">
           <a
             href="#sections"
-            className="group inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-sm font-medium text-white shadow-[0_0_34px_-8px_rgba(0,140,255,0.95)] transition-transform duration-300 hover:-translate-y-0.5"
+            className="sheen group inline-flex h-12 items-center gap-2 rounded-full bg-primary px-7 text-sm font-medium text-white shadow-[0_0_34px_-8px_rgba(0,140,255,0.95)] transition-transform duration-300 hover:-translate-y-0.5"
           >
             {t("استكشف الخدمات", "Explore services")}
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
@@ -109,8 +115,10 @@ export default function Hero() {
         </div>
       </div>
 
-      <div className="pointer-events-none absolute bottom-5 start-1/2 hidden -translate-x-1/2 lg:block rtl:translate-x-1/2">
-        <span className="block h-10 w-px bg-gradient-to-b from-transparent via-primary/60 to-transparent" />
+      <div className="pointer-events-none absolute bottom-6 start-1/2 hidden -translate-x-1/2 lg:block rtl:translate-x-1/2">
+        <span className="relative block h-14 w-px overflow-hidden bg-white/10">
+          <span className="scroll-dot absolute inset-x-0 top-0 block h-7 bg-gradient-to-b from-transparent via-primary to-transparent" />
+        </span>
       </div>
     </section>
   );

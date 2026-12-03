@@ -5,6 +5,7 @@ import { base44 } from "@/api/base44Client";
 import { useLang } from "@/lib/i18n";
 import ProductCard from "@/components/site/ProductCard";
 import EmptyState from "@/components/site/EmptyState";
+import Reveal from "@/components/site/Reveal";
 
 export default function LatestProducts() {
   const { t } = useLang();
@@ -23,7 +24,7 @@ export default function LatestProducts() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 py-24 sm:px-6 lg:px-8">
-      <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
+      <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-primary">
             {t("أحدث الإضافات", "Latest additions")}
@@ -36,7 +37,7 @@ export default function LatestProducts() {
           {t("تصفح كل الخدمات", "Browse all services")}
           <ArrowLeft className="h-3.5 w-3.5 rtl:rotate-180" />
         </Link>
-      </div>
+      </Reveal>
 
       {productsQuery.isLoading ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -53,8 +54,10 @@ export default function LatestProducts() {
         />
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} />
+          {products.map((product, index) => (
+            <Reveal key={product.id} delay={index * 0.06} className="h-full">
+              <ProductCard product={product} />
+            </Reveal>
           ))}
         </div>
       )}

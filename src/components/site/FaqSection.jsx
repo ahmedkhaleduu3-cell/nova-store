@@ -1,6 +1,7 @@
 import { useLang } from "@/lib/i18n";
 import { useSiteContent } from "@/lib/useSiteContent";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import Reveal from "@/components/site/Reveal";
 
 const FAQS = [
   {
@@ -34,28 +35,30 @@ export default function FaqSection() {
 
   return (
     <section className="mx-auto max-w-4xl px-4 pb-8 pt-4 sm:px-6 lg:px-8">
-      <div className="mb-10 text-center">
+      <Reveal className="mb-10 text-center">
         <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-primary">
           {t("الأسئلة الشائعة", "FAQ")}
         </p>
         <h2 className="mt-4 text-3xl font-semibold text-white sm:text-4xl">
           {t("كل ما تحتاج معرفته قبل الطلب", "Everything you need before ordering")}
         </h2>
-      </div>
+      </Reveal>
 
-      <Accordion type="single" collapsible className="w-full">
-        {items.map((item, index) => {
-          const copy = item[lang] || item.ar;
-          return (
-            <AccordionItem key={copy.q} value={`faq-${index}`} className="border-white/10">
-              <AccordionTrigger className="text-start text-base text-white/85 hover:text-white hover:no-underline">
-                {copy.q}
-              </AccordionTrigger>
-              <AccordionContent className="text-sm leading-relaxed text-white/55">{copy.a}</AccordionContent>
-            </AccordionItem>
-          );
-        })}
-      </Accordion>
+      <Reveal delay={0.1}>
+        <Accordion type="single" collapsible className="w-full">
+          {items.map((item, index) => {
+            const copy = item[lang] || item.ar;
+            return (
+              <AccordionItem key={copy.q} value={`faq-${index}`} className="border-white/10">
+                <AccordionTrigger className="text-start text-base text-white/85 hover:text-white hover:no-underline">
+                  {copy.q}
+                </AccordionTrigger>
+                <AccordionContent className="text-sm leading-relaxed text-white/55">{copy.a}</AccordionContent>
+              </AccordionItem>
+            );
+          })}
+        </Accordion>
+      </Reveal>
     </section>
   );
 }

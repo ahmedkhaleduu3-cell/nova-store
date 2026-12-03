@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ArrowUpRight } from "lucide-react";
 import { Image } from "@/components/ui/image";
 import { useLang } from "@/lib/i18n";
+import Reveal from "@/components/site/Reveal";
 
 const SECTIONS = [
   {
@@ -32,7 +33,7 @@ export default function SectionShowcase() {
 
   return (
     <section id="sections" className="relative mx-auto max-w-7xl scroll-mt-24 px-4 py-24 sm:px-6 lg:px-8">
-      <div className="mb-14 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <Reveal className="mb-14 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div className="max-w-xl">
           <p className="font-mono text-[11px] uppercase tracking-[0.3em] text-primary">
             {t("الأقسام", "Sections")}
@@ -47,42 +48,47 @@ export default function SectionShowcase() {
             "Every section is fully managed from the dashboard, and new services appear here instantly.",
           )}
         </p>
-      </div>
+      </Reveal>
 
       <div className="grid gap-5 md:grid-cols-3">
-        {SECTIONS.map((section) => {
+        {SECTIONS.map((section, index) => {
           const copy = section[lang] || section.ar;
           return (
-            <Link
-              key={section.to}
-              to={section.to}
-              className="group relative overflow-hidden rounded-3xl border border-white/[0.07] bg-[#080a0d] hover-lift hover:border-primary/35"
-            >
-              <div className="relative h-52 overflow-hidden">
-                <Image
-                  src={section.image}
-                  alt={copy.title}
-                  className="h-full w-full transition-transform duration-[900ms] ease-out group-hover:scale-105"
-                  fittingType="fill"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#080a0d] via-[#080a0d]/30 to-transparent" />
-                <span className="absolute top-4 start-4 font-mono text-[10px] tracking-[0.25em] text-primary/90">
-                  {section.kicker}
-                </span>
-              </div>
-              <div className="relative p-6">
-                <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-xl font-semibold text-white">{copy.title}</h3>
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/10 text-white/60 transition-all duration-300 group-hover:border-primary/50 group-hover:bg-primary group-hover:text-white">
-                    <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
+            <Reveal key={section.to} delay={index * 0.09} className="h-full">
+              <Link
+                to={section.to}
+                className="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-white/[0.07] bg-[#080a0d] hover-lift hover:border-primary/35"
+              >
+                <span className="pointer-events-none absolute -end-16 -top-16 z-10 h-40 w-40 rounded-full bg-primary/25 opacity-0 blur-3xl transition-opacity duration-500 group-hover:opacity-100" />
+                <div className="relative h-52 overflow-hidden">
+                  <Image
+                    src={section.image}
+                    alt={copy.title}
+                    className="h-full w-full transition-transform duration-[1100ms] ease-out group-hover:scale-[1.08]"
+                    fittingType="fill"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#080a0d] via-[#080a0d]/30 to-transparent" />
+                  <span className="absolute top-4 start-4 font-mono text-[10px] tracking-[0.25em] text-primary/90">
+                    {section.kicker}
+                  </span>
+                  <span className="pointer-events-none absolute -bottom-5 end-4 font-heading text-7xl font-bold leading-none text-white/[0.06] transition-colors duration-500 group-hover:text-white/[0.13]">
+                    0{index + 1}
                   </span>
                 </div>
-                <p className="mt-3 text-sm leading-relaxed text-white/55">{copy.body}</p>
-                <span className="mt-6 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-primary">
-                  {t("استكشف القسم", "Explore section")}
-                </span>
-              </div>
-            </Link>
+                <div className="relative p-6">
+                  <div className="flex items-start justify-between gap-3">
+                    <h3 className="text-xl font-semibold text-white">{copy.title}</h3>
+                    <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/10 text-white/60 transition-all duration-300 group-hover:border-primary/50 group-hover:bg-primary group-hover:text-white">
+                      <ArrowUpRight className="h-4 w-4 rtl:-scale-x-100" />
+                    </span>
+                  </div>
+                  <p className="mt-3 text-sm leading-relaxed text-white/55">{copy.body}</p>
+                  <span className="mt-6 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.18em] text-primary transition-all duration-300 group-hover:gap-3">
+                    {t("استكشف القسم", "Explore section")}
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
           );
         })}
       </div>

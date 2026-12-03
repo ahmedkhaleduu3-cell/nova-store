@@ -30,7 +30,7 @@ export default function ProductCard({ product }) {
   };
 
   return (
-    <div className="group relative flex flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] hover-lift hover:border-primary/30">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/[0.07] bg-white/[0.02] hover-lift hover:border-primary/30">
       <Link to="/product/$productId" params={{ productId: product.id }} className="block">
         <div className="relative aspect-[4/3] overflow-hidden bg-[#080b0f]">
           {product.image_url ? (
